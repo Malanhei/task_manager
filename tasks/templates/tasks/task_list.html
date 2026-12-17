@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}Мои задачи — Менеджер задач{% endblock title %}
+
+{% block page_header %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-3">
+    <div class="mb-3 mb-md-0">
+        <h1 class="h2 mb-1">Мои задачи</h1>
+        <p class="text-muted mb-0">
+            Всего: {{ total_count }} · Активных: {{ active_count }} · Выполнено: {{ completed_count }}
+        </p>
+    </div>
+    <a href="{% url 'tasks:create' %}" class="btn btn-primary btn-lg">
+        ＋ Новая задача
+    </a>
+</div>
+{% endblock page_header %}
+
+{% block content %}
+{% if tasks %}
+    <p class="small text-muted mb-3">
+        Сначала показаны активные задачи: высокий приоритет и ближайший срок — выше,
+        задачи без срока — в конце.
+    </p>
+
+    {% for task in tasks %}
+        <article class="card task-card mb-3 shadow-sm {% if task.completed %}task-card--completed{% elif task.is_overdue %}task-card--overdue{% endif %}">
+            <div class="card-body">
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-start">
+                    <div class="mb-2 mb-md-0 pr-md-3">
+                        <h2 class="h5 card-title task-title mb-2">
+                            {% if task.completed %}
+                                <span aria-hidden="true">✓</span>
+                            {% elif task.is_overdue %}
+                                <span aria-hidden="true">⚠</span>
+                            {% endif %}
+                            {{ task.title }}
+                        </h2>
+
+                        <div class="mb-2">
+                            {% if task.priority == 'high' %}
+                                <span class="badge badge-danger px-2 py-1">↑ Высокий приоритет</span>
+                            {% elif task.priority == 'normal' %}
+                                <span class="badge badge-primary px-2 py-1">= Обычный приоритет</span>
+                            {% else %}
+                                <span class="badge badge-secondary px-2 py-1">↓ Низкий приоритет</span>
+                            {% endif %}
+
+                            {% if task.completed %}
+                                <span class="badge badge-success px-2 py-1">✓ Выполнена</span>
+                            {% else %}
+                                <span class="badge badge-info px-2 py-1">● В работе</span>
+                            {% endif %}
+
+                            {% if task.is_overdue %}
+                                <span class="badge badge-danger px-2 py-1">⚠ Просрочена</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="text-md-right flex-shrink-0">
+                        <p class="mb-1">
+                            <strong>Срок:</strong>
+                            {% if task.due_date %}
+                                <span class="{% if task.is_overdue %}text-danger font-weight-bold{% endif %}">
+                                    {{ task.due_date|date:"d.m.Y H:i" }}
+                                </span>
+                            {% else %}
+                                <span class="text-muted">без срока</span>
+                            {% endif %}
+                        </p>
+                        <p class="small text-muted mb-0">
+                            Создана: {{ task.date_added|date:"d.m.Y H:i" }}
+                        </p>
+                    </div>
+                </div>
+
+                {% if task.is_overdue %}
+                    <div class="alert alert-danger py-2 px-3 mt-3 mb-3" role="alert">
+                        ⚠ <strong>Просрочено:</strong> срок выполнения уже прошёл, а задача не завершена.
+                    </div>
+                {% endif %}
+
+                {% if task.description %}
+                    <p class="card-text task-description mt-3 mb-3">{{ task.description }}</p>
+                {% endif %}
+
+                <div class="d-flex flex-wrap align-items-center">
+                    <a href="{% url 'tasks:edit' task.id %}"
+                       class="btn btn-sm btn-outline-primary mr-2 mb-2">
+                        ✎ Редактировать
+                    </a>
+
+                    <form method="post" action="{% url 'tasks:toggle' task.id %}" class="mr-2 mb-2">
+                        {% csrf_token %}
+                        {% if task.completed %}
+                            <button type="submit" class="btn btn-sm btn-outline-warning">
+                                ↩ Вернуть в работу
+                            </button>
+                        {% else %}
+                            <button type="submit" class="btn btn-sm btn-outline-success">
+                                ✓ Отметить выполненной
+                            </button>
+                        {% endif %}
+                    </form>
+
+                    <a href="{% url 'tasks:delete' task.id %}"
+                       class="btn btn-sm btn-outline-danger mb-2">
+                        🗑 Удалить
+                    </a>
+                </div>
+            </div>
+        </article>
+    {% endfor %}
+{% else %}
+    <div class="card shadow-sm">
+        <div class="card-body text-center py-5">
+            <h2 class="h4">У вас пока нет задач</h2>
+            <p class="text-muted">
+                Создайте первую задачу, укажите срок и приоритет — она появится в этом списке.
+            </p>
+            <a href="{% url 'tasks:create' %}" class="btn btn-primary">
+                ＋ Создать первую задачу
+            </a>
+        </div>
+    </div>
+{% endif %}
+{% endblock content %}

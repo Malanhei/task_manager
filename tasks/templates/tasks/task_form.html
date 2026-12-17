@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load bootstrap4 %}
+
+{% block title %}{{ page_title }} — Менеджер задач{% endblock title %}
+
+{% block page_header %}
+<h1 class="h2 mb-1">{{ page_title }}</h1>
+{% if task %}
+    <p class="text-muted mb-0">
+        Создана: {{ task.date_added|date:"d.m.Y H:i" }}
+    </p>
+{% endif %}
+{% endblock page_header %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12 col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <form method="post" class="mb-0">
+                    {% csrf_token %}
+                    {% bootstrap_form form %}
+                    <div class="d-flex flex-wrap mt-3">
+                        <button type="submit" class="btn btn-primary mr-2 mb-2">
+                            {{ submit_label }}
+                        </button>
+                        <a href="{% url 'tasks:list' %}" class="btn btn-outline-secondary mb-2">
+                            Отмена
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <p class="small text-muted mt-2">
+            Поля «Название» и «Приоритет» обязательны. Срок выполнения можно не указывать.
+        </p>
+    </div>
+</div>
+{% endblock content %}

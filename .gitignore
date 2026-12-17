@@ -1,0 +1,12 @@
+.env
+ADMIN_CREDENTIALS.txt
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+db.sqlite3
+staticfiles/
+
+*.htm
+*_files/
+.DS_Store

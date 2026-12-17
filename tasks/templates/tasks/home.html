@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Система управления задачами{% endblock title %}
+
+{% block content %}
+<div class="p-4 p-md-5 mb-4 bg-white rounded shadow-sm border">
+    <h1 class="h2 mb-3">Система управления задачами</h1>
+    <p class="lead mb-4">
+        Записывайте задачи, ставьте сроки и приоритеты, отмечайте выполненные
+        и возвращайте их в работу. Каждый пользователь видит только свои задачи.
+    </p>
+    <div class="d-flex flex-wrap">
+        {% if user.is_authenticated %}
+            <a href="{% url 'tasks:list' %}" class="btn btn-primary btn-lg mr-2 mb-2">
+                Открыть мои задачи
+            </a>
+            <a href="{% url 'tasks:create' %}" class="btn btn-outline-primary btn-lg mb-2">
+                ＋ Создать задачу
+            </a>
+        {% else %}
+            <a href="{% url 'users:login' %}" class="btn btn-primary btn-lg mr-2 mb-2">
+                Войти
+            </a>
+            <a href="{% url 'users:register' %}" class="btn btn-outline-primary btn-lg mb-2">
+                Зарегистрироваться
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12 col-md-4 mb-3">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 card-title">🔒 Только свои задачи</h2>
+                <p class="card-text mb-0">
+                    Список, редактирование, удаление и смена состояния доступны
+                    только владельцу задачи.
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4 mb-3">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 card-title">📅 Сроки и приоритеты</h2>
+                <p class="card-text mb-0">
+                    Высокий, обычный или низкий приоритет, срок выполнения
+                    и заметное предупреждение о просроченных задачах.
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4 mb-3">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 card-title">✓ Удобное управление</h2>
+                <p class="card-text mb-0">
+                    Отмечайте выполнение одним нажатием, редактируйте задачи
+                    и удаляйте их только после подтверждения.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}
